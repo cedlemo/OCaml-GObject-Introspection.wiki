@@ -24,3 +24,37 @@
 ### Remains
 
 *  GICallbackInfo — Struct representing a callback (no C API for now).
+
+## Implementation details
+
+GObjectIntrospection Info Structures hierarchy and type coercion functions
+
+    GIBaseInfo
+      +----GIArgInfo
+      +----GICallableInfo
+            +----GIFunctionInfo
+            +----GISignalInfo
+            +----GIVFuncInfo
+      +----GIConstantInfo
+      +----GIFieldInfo
+      +----GIPropertyInfo
+      +----GIRegisteredTypeInfo
+            +----GIEnumInfo
+            +----GIInterfaceInfo
+            +----GIObjectInfo
+            +----GIStructInfo
+            +----GIUnionInfo
+      +----GITypeInfo
+
+This hierarchy determines the need to cast structures. For example `GIArgInfo` needs only to be casted to `GIBaseInfo`.
+
+`GIFunctionInfo` needs to be casted to `GICallableInfo` and to `GIBaseInfo`.
+
+So each module will (except GIBaseInfo), have functions for type coercion like:
+
+    GIArgInfo.to_baseinfo
+    GIArgInfo.from_baseinfo
+    GIFunctionInfo.to_baseinfo
+    GIFunctionInfo.from_baseinfo
+    GIFunctionInfo.to_callableinfo
+    GIFunctionInfo.from_callableinfo
