@@ -92,7 +92,7 @@ There are 2 kinds of constants described by a `GIConstantInfo`:
 		uint32_t
   ```
 
-###### Enumerations for bitwise operations
+###### Flags : enumerations for bitwise operations
   The constants of those enumerations are generally used as ORed flags. The idea
   is to define a type with variants for all the constants that the enums contains.
 
