@@ -2,18 +2,20 @@ The Loader module is used to load a namespace and generate automatically most
 of the Ctypes bindings. Here is the `samples/gi_builder_glib.ml` code :
 
 ```ocaml
+module GI = GObjectIntrospection
+
 let print_infos loader =
-  let namespace = Loader.get_namespace loader in
-  let version = Loader.get_version loader in
+  let namespace = GI.Loader.get_namespace loader in
+  let version = GI.Loader.get_version loader in
   print_endline (">> " ^ namespace);
   print_endline ("\t - version :" ^ version)
 
 let () =
-  match Loader.load "GLib" () with
+  match GI.Loader.load "GLib" () with
   | None -> print_endline "Please check the namespace, something is wrong"
   | Some loader -> print_infos loader;
-    let loader = Loader.set_build_path loader "samples" in
-    Loader.parse loader ()
+    let loader = GI.Loader.set_build_path loader "samples" in
+    GI.Loader.parse loader ()
 ```
 
 It generates the GLib bindings (not all for now) in `samples/GLib/lib`
