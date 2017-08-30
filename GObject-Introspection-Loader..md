@@ -53,8 +53,8 @@ There are 2 kinds of constants described by a `GIConstantInfo`:
 
 ##### Structures And Unions
   * For each a module is created in a mli file and a ml file.
-  * the OCaml type is named `MyStructName.t`
-  * the Ctypes typ is named `MyStructName.t_typ`
+  * For a C name `MyStructName`, the OCaml type is named `My_struct_name.t`
+  * For a C name `MyStructName`, the Ctypes typ is named `My_struct_name.t_typ`
   * the fields are named `f_field_name` (in order to avoid conflict with OCaml keywords).
 
 ##### Enumerations
