@@ -58,8 +58,10 @@ There are 2 kinds of constants described by a `GIConstantInfo` (`Constant_info` 
   * the fields are named `f_field_name` (in order to avoid conflict with OCaml keywords).
 
 ##### Enumerations
+
 ###### Previous implementation
 All the code related to the enum bindings where in the Core modules.
+
 ####### Simple Enumerations
   The bindings will use the "unsafe" form. ([ref](https://discuss.ocaml.org/t/ctypes-enum-how-to-make-it-work/456/4?u=cedlemo) ).
 
