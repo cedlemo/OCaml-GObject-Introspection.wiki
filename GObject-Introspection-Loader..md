@@ -2,7 +2,7 @@ The Loader module is used to load a namespace and generate automatically most
 of the Ctypes bindings. Here is the `samples/gi_builder_glib.ml` code :
 
 ```ocaml
-module GI = GObjectIntrospection
+module GI = GObject_introspection
 
 let print_infos loader =
   let namespace = GI.Loader.get_namespace loader in
@@ -22,8 +22,8 @@ It generates the GLib bindings (not all for now) in `samples/GLib/lib`
 
 ### Loader Implementation
 The idea is to iterate through all the toplevel baseinfo of the namespace and
-generate the related Ctypes bindings automatically. The loader use the `Builder`
-module which relies on the `Builder*` modules (BuilderStructure for example).
+generate the related Ctypes bindings automatically. The loader use the `Bindings_builder`
+module which relies on the `Bind_*` modules (Bind_structure for example).
 
 ### Loader Progress
 
@@ -43,11 +43,11 @@ module which relies on the `Builder*` modules (BuilderStructure for example).
 
 ##### Module constants
 
-There are 2 kinds of constants described by a `GIConstantInfo`:
+There are 2 kinds of constants described by a `GIConstantInfo` (`Constant_info` module):
   * the ones that are directly in the main namespace.
   * the ones that are related to an object or an interface.
 
- The firsts, the module constants, are generated in the core.mli and core.ml
+ The firsts, the module constants, are generated as value in the core.mli and core.ml
  files. They can be used with `GLib.Core.a_constant` for example.
  The seconds will be generated in the files of the object or of the interface.
 
@@ -58,9 +58,9 @@ There are 2 kinds of constants described by a `GIConstantInfo`:
   * the fields are named `f_field_name` (in order to avoid conflict with OCaml keywords).
 
 ##### Enumerations
-
-###### Simple Enumerations
-
+###### Previous implementation
+All the code related to the enum bindings where in the Core modules.
+####### Simple Enumerations
   The bindings will use the "unsafe" form. ([ref](https://discuss.ocaml.org/t/ctypes-enum-how-to-make-it-work/456/4?u=cedlemo) ).
 
   ```C
@@ -94,7 +94,7 @@ There are 2 kinds of constants described by a `GIConstantInfo`:
 		uint32_t
   ```
 
-###### Flags : enumerations for bitwise operations
+####### Flags : enumerations for bitwise operations
   The constants of those enumerations are generally used as ORed flags. The idea
   is to define a type with variants for all the constants that the enums contains.
 
@@ -146,6 +146,99 @@ There are 2 kinds of constants described by a `GIConstantInfo`:
 
   (* val letters_list = letters_list typ *)
   let letters_list = view
+                     ~read:letters_list_of_value
+		     ~write:letters_list_to_value
+		     uint32_t
+  ```
+
+###### New implementation
+In order to avoid cyclic dependencies at compile time, the idea is to create a module for each enums. For a C enum named `DayOfWeek`, a pair of files called *Day_of_week.mli* and *Day_of_week.ml* are created for example.
+####### Simple Enumerations
+  The bindings will use the "unsafe" form. ([ref](https://discuss.ocaml.org/t/ctypes-enum-how-to-make-it-work/456/4?u=cedlemo) ).
+
+  ```C
+  enum letters { AB, CD, EF };
+  ```
+  become in a Letters.ml file:
+
+  ```ocaml
+  type t =
+  | Ab
+  | Cd
+  | Ef
+
+  (* Unsigned.uint32 -> t *)
+  of_value v =
+    if v = Unsigned.UInt32.of_int 0 then Ab
+    else if v = Unsigned.UInt32.of_int 1 then Cd
+    else if v = Unsigned.UInt32.of_int 2 then Ef
+    else raise (Invalid_argument \"Unexpected Letters value\")"
+
+  (* t -> Unsigned.uint32 *)
+  to_value = function
+  | Ab -> Unsigned.UInt32.of_int 0
+  | Cd -> Unsigned.UInt32.of_int 1
+  | Ef -> Unsigned.UInt32.of_int 2
+
+  (* val t = letters typ *)
+  let t_view = view
+               ~read:letters_of_value
+	       ~write:letters_to_value
+	       uint32_t
+  ```
+
+####### Flags : enumerations for bitwise operations
+  The constants of those enumerations are generally used as ORed flags. The idea
+  is to define a type with variants for all the constants that the enums contains.
+
+  ```C
+  enum letters { AB, CD, EF };
+  ```
+  become in a Letters.ml file:
+
+  ```ocaml
+  type t =
+  | Ab
+  | Cd
+  | Ef
+
+  type t_list = t list
+
+  (* Unsigned.uint32 -> t *)
+  let of_value v =
+    if v = Unsigned.UInt32.of_int 0 then Ab
+    else if v = Unsigned.UInt32.of_int 1 then Cd
+    else if v = Unsigned.UInt32.of_int 2 then Ef
+    else raise (Invalid_argument \"Unexpected Letter value\")"
+
+  (* t -> Unsigned.uint32 *)
+  let to_value = function
+  | Ab -> Unsigned.UInt32.of_int 0
+  | Cd -> Unsigned.UInt32.of_int 1
+  | Ef -> Unsigned.UInt32.of_int 2
+
+  (* t_list -> Unsigned.uint32*)
+  let list_to_value flags =
+    let rec logor_flags l acc =
+    match l with
+    | [] -> acc
+    | f :: q -> let v = optionflags_to_value f in
+      let acc' = logor acc v in
+      logor_flags q acc'
+    in
+    logor_flags flags 0
+
+  (* Unsigned.uint32 -> t_list *)
+   let list_of_value v =
+     let open Unsigned.UInt32 in
+     let flags = [] in
+       if ((logand v (of_int 0)) != zero) then ignore (Ab :: flags);
+       if ((logand v (of_int 1)) != zero) then ignore (Cd :: flags);
+       if ((logand v (of_int 2)) != zero) then ignore (Ef :: flags);
+       flags
+
+  (* val t_list_view = t_list typ *)
+  let t_list_view = view
                      ~read:letters_list_of_value
 		     ~write:letters_list_to_value
 		     uint32_t
