@@ -62,7 +62,7 @@ There are 2 kinds of constants described by a `GIConstantInfo` (`Constant_info` 
 ###### Previous implementation
 All the code related to the enum bindings where in the Core modules.
 
-####### Simple Enumerations
+* Simple Enumerations
   The bindings will use the "unsafe" form. ([ref](https://discuss.ocaml.org/t/ctypes-enum-how-to-make-it-work/456/4?u=cedlemo) ).
 
   ```C
@@ -96,7 +96,7 @@ All the code related to the enum bindings where in the Core modules.
 		uint32_t
   ```
 
-####### Flags : enumerations for bitwise operations
+* Flags : enumerations for bitwise operations
   The constants of those enumerations are generally used as ORed flags. The idea
   is to define a type with variants for all the constants that the enums contains.
 
@@ -155,7 +155,8 @@ All the code related to the enum bindings where in the Core modules.
 
 ###### New implementation
 In order to avoid cyclic dependencies at compile time, the idea is to create a module for each enums. For a C enum named `DayOfWeek`, a pair of files called *Day_of_week.mli* and *Day_of_week.ml* are created for example.
-####### Simple Enumerations
+
+* Simple Enumerations
   The bindings will use the "unsafe" form. ([ref](https://discuss.ocaml.org/t/ctypes-enum-how-to-make-it-work/456/4?u=cedlemo) ).
 
   ```C
@@ -189,7 +190,7 @@ In order to avoid cyclic dependencies at compile time, the idea is to create a m
 	       uint32_t
   ```
 
-####### Flags : enumerations for bitwise operations
+* Flags : enumerations for bitwise operations
   The constants of those enumerations are generally used as ORed flags. The idea
   is to define a type with variants for all the constants that the enums contains.
 
