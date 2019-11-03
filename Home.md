@@ -43,7 +43,7 @@ So each module will (except GIBaseInfo), have functions for type coercion like:
 
 ### How the underlying C structures allocation and deallocation are handled
 
-When an info structure pointer is returned with full transfert via the C api, each OCaml value that wrap then is finalised with Gc.finalise for example :
+When an info structure pointer is returned with full transfert via the C api, each OCaml value that wraps them is finalised with Gc.finalise for example :
 
 ```ocaml
 let get_field info n =
@@ -56,7 +56,7 @@ let get_field info n =
     GIFieldInfo.add_unref_finaliser info'
 ```
 
-So when the info' is garbage collected, the GIFieldInfo.add_unref_finaliser is called. Here is the code of this function :
+So when the `info'` value is garbage collected, the `GIFieldInfo.add_unref_finaliser` is called. Here is the code of this function :
 
 ```ocaml
 let add_unref_finaliser info =
@@ -66,7 +66,7 @@ let add_unref_finaliser info =
   in info
 ```
 
-Each info module have this kind of function but the user should not use them. When a cast need to be done, each module have the following to functions:
+Each info module have this kind of function but the end user of the lib should not use them. When a cast need to be done, each module have the following two functions:
 
 * `to_baseinfo`
 * `from_baseinfo`
